@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BenGo Pro • AI Crypto Trading Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        :root {
+            /* Core Colors */
+            --bg-main: #0B1220;
+            --bg-secondary: #0E1626;
+            --bg-tertiary: #121C2F;
+            --surface-primary: #121C2F;
+            --surface-secondary: #0C1323;
+            
+            /* Accent Colors */
+            --primary-blue: #1E90FF;
+            --primary-cyan: #00BFFF;
+            --accent-gradient: linear-gradient(135deg, #1E90FF, #00BFFF);
+            
+            /* Status Colors */
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --error: #E74C3C;
+            --info: #3498DB;
+            
+            /* Text Colors */
+            --text-primary: #FFFFFF;
+            --text-secondary: #8FA3BF;
+            --text-tertiary: #5D728F;
+            --text-accent: #1E90FF;
+            
+            /* Border & Divider */
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-light: rgba(255, 255, 255, 0.05);
+            
+            /* Shadows */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 20px rgba(30, 144, 255, 0.3);
+            
+            /* Spacing */
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+        
+        /* ===== LAYOUT ===== */
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 380px;
+            grid-template-rows: 80px 1fr auto;
+            min-height: 100vh;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+        
+        /* ===== HEADER ===== */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(145deg, var(--surface-primary), var(--surface-secondary));
+            border-radius: var(--radius-lg);
+            padding: 0 var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .logo-text {
+            background: linear-gradient(135deg, #FFFFFF, var(--primary-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 4px;
+            margin: 0 auto;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: rgba(30, 144, 255, 0.1);
+            color: var(--primary-blue);
+            border: 1px solid rgba(30, 144, 255, 0.2);
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .icon-button:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--error);
+            border-radius: 50%;
+            border: 2px solid var(--bg-main);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+        
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        /* ===== LEFT SIDEBAR ===== */
+        .left-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* ===== CARDS SYSTEM ===== */
+        .card {
+            background: linear-gradient(145deg, var(--surface-primary), var(--surface-secondary));
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* ===== WALLET CARD ===== */
+        .wallet-card {
+            background: linear-gradient(135deg, 
+                rgba(30, 144, 255, 0.15) 0%,
+                rgba(0, 191, 255, 0.1) 50%,
+                rgba(18, 28, 47, 0.8) 100%
+            );
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wallet-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.03) 50%,
+                transparent 70%
+            );
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+        
+        .balance-amount {
+            font-size: 40px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, var(--primary-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 20px 0 8px;
+            line-height: 1.2;
+        }
+        
+        .balance-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+        }
+        
+        .wallet-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        /* ===== BOT STATUS CARD ===== */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .metric-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+        
+        .metric-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, #FFFFFF, var(--text-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* ===== ASSETS CARD ===== */
+        .assets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .asset-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.03);
+            transition: all var(--transition-normal);
+        }
+        
+        .asset-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+        
+        .asset-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        
+        .btc-icon { background: rgba(247, 147, 26, 0.15); color: #F7931A; }
+        .eth-icon { background: rgba(78, 56, 216, 0.15); color: #4E38D8; }
+        .sol-icon { background: rgba(0, 0, 0, 0.15); color: #00FFA3; }
+        .ada-icon { background: rgba(0, 165, 202, 0.15); color: #00A5CA; }
+        .dot-icon { background: rgba(230, 0, 122, 0.15); color: #E6007A; }
+        
+        .asset-info {
+            flex: 1;
+        }
+        
+        .asset-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .asset-balance {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .asset-change {
+            text-align: right;
+        }
+        
+        .asset-price {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .asset-percent {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .positive { background: rgba(46, 204, 113, 0.1); color: var(--success); }
+        .negative { background: rgba(231, 76, 60, 0.1); color: var(--error); }
+        
+        /* ===== MAIN CONTENT AREA ===== */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* ===== ORDENS SECTION - ADICIONADA ===== */
+        .orders-section {
+            background: linear-gradient(145deg, rgba(30, 144, 255, 0.05), rgba(18, 28, 47, 0.9));
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .orders-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .orders-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .orders-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .filter-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+        
+        .filter-btn.active {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+        
+        .orders-table-container {
+            overflow-x: auto;
+        }
+        
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .orders-table th {
+            padding: var(--spacing-md) var(--spacing-lg);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 18, 32, 0.6);
+        }
+        
+        .orders-table td {
+            padding: var(--spacing-md) var(--spacing-lg);
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .orders-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        /* Linhas WIN (verde suave) */
+        .order-row-win {
+            background: linear-gradient(90deg, rgba(46, 204, 113, 0.05), transparent);
+            border-left: 3px solid var(--success);
+        }
+        
+        .order-row-win:hover {
+            background: linear-gradient(90deg, rgba(46, 204, 113, 0.1), rgba(255, 255, 255, 0.03));
+        }
+        
+        /* Linhas LOSS (vermelho suave) */
+        .order-row-loss {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 0.05), transparent);
+            border-left: 3px solid var(--error);
+        }
+        
+        .order-row-loss:hover {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 0.1), rgba(255, 255, 255, 0.03));
+        }
+        
+        /* Status badges adaptados */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-profit {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+        }
+        
+        .status-loss {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--error);
+        }
+        
+        .status-pending {
+            background: rgba(243, 156, 18, 0.15);
+            color: var(--warning);
+        }
+        
+        .color-success {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .color-error {
+            color: var(--error);
+            font-weight: 600;
+        }
+        
+        .pair-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        
+        .action-btn:hover {
+            background: rgba(30, 144, 255, 0.1);
+            color: var(--primary-blue);
+            border-color: rgba(30, 144, 255, 0.3);
+        }
+        
+        .time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .volume-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .volume-bar {
+            width: 60px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .volume-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+        
+        .progress-bar {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+        
+        .progress-win {
+            background: var(--success);
+        }
+        
+        .progress-loss {
+            background: var(--error);
+        }
+        
+        /* ===== CHART SECTION ===== */
+        .chart-container {
+            height: 420px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .timeframe-btn {
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .timeframe-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+        
+        .timeframe-btn.active {
+            background: var(--accent-gradient);
+            color: white;
+        }
+        
+        .chart-wrapper {
+            height: calc(100% - 60px);
+            background: var(--bg-main);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        .candlestick-chart {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .chart-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .legend-bull { background: var(--success); }
+        .legend-bear { background: var(--error); }
+        
+        /* ===== TRADING BOT CONTROLS ===== */
+        .bot-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .strategy-card {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .strategy-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .strategy-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: rgba(30, 144, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 20px;
+        }
+        
+        .strategy-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .strategy-info p {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        .strategy-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: auto;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* ===== RIGHT SIDEBAR ===== */
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* ===== ORDER BOOK ===== */
+        .order-book {
+            height: 300px;
+        }
+        
+        .order-book-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .order-book-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .order-book-pair {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .order-book-table {
+            height: calc(100% - 60px);
+            overflow-y: auto;
+        }
+        
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .order-table th {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .order-table th:first-child {
+            text-align: left;
+        }
+        
+        .order-table td {
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .order-table td:first-child {
+            text-align: left;
+        }
+        
+        .order-bid {
+            color: var(--success);
+        }
+        
+        .order-ask {
+            color: var(--error);
+        }
+        
+        /* ===== TRADE PANEL ===== */
+        .trade-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .trade-type {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .trade-type-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .trade-type-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .trade-type-btn.active {
+            background: var(--accent-gradient);
+            color: white;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .trade-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(11, 18, 32, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+        
+        .trade-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.2);
+        }
+        
+        .input-suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+        
+        .amount-slider {
+            margin: 16px 0;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .slider-track {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .slider-fill {
+            position: absolute;
+            height: 100%;
+            width: 50%;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+        
+        .slider-thumb {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        
+        .trade-summary {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin: 8px 0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+        
+        .summary-row.total {
+            border-top: 1px solid var(--border-light);
+            margin-top: 8px;
+            padding-top: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .execute-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .execute-btn:hover {
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+        
+        .execute-btn:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 70%
+            );
+            transform: rotate(30deg);
+            transition: transform 0.6s ease;
+        }
+        
+        .execute-btn:hover:before {
+            transform: rotate(30deg) translateX(50px);
+        }
+        
+        /* ===== RECENT TRADES ===== */
+        .recent-trades {
+            flex: 1;
+        }
+        
+        .trades-list {
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .trade-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: all var(--transition-fast);
+        }
+        
+        .trade-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .trade-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .trade-buy { background: rgba(46, 204, 113, 0.15); color: var(--success); }
+        .trade-sell { background: rgba(231, 76, 60, 0.15); color: var(--error); }
+        
+        .trade-details {
+            flex: 1;
+        }
+        
+        .trade-pair {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .trade-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+        
+        .trade-info {
+            text-align: right;
+        }
+        
+        .trade-amount {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .trade-price {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* ===== BOTTOM STATS BAR ===== */
+        .stats-bar {
+            grid-column: 1 / -1;
+            background: linear-gradient(145deg, var(--surface-primary), var(--surface-secondary));
+            border-radius: var(--radius-lg);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+        
+        .stats-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .stats-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: rgba(30, 144, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+        
+        .stats-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .stats-content p {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, var(--text-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: linear-gradient(145deg, var(--surface-primary), var(--surface-secondary));
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform var(--transition-normal);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(30, 144, 255, 0.5);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(30, 144, 255, 0.7);
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1400px) {
+            .app-container {
+                grid-template-columns: 280px 1fr;
+            }
+            
+            .right-sidebar {
+                grid-column: 1 / -1;
+                grid-template-columns: repeat(2, 1fr);
+                display: grid;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .left-sidebar {
+                grid-column: 1 / -1;
+                grid-template-columns: repeat(2, 1fr);
+                display: grid;
+            }
+            
+            .main-content {
+                grid-column: 1 / -1;
+            }
+            
+            .bot-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 12px;
+                gap: 16px;
+            }
+            
+            .header {
+                padding: 0 16px;
+            }
+            
+            .left-sidebar,
+            .right-sidebar {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .orders-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                align-items: stretch;
+            }
+            
+            .orders-filters {
+                flex-wrap: wrap;
+            }
+            
+            .filter-btn {
+                flex: 1;
+                min-width: 80px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">BenGo Pro</div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    Market
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-wallet"></i>
+                    Wallet
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-star"></i>
+                    Watchlist
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-users"></i>
+                    Community
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </div>
+            </nav>
+            
+            <div class="header-actions">
+                <div class="icon-button notification">
+                    <i class="fas fa-bell"></i>
+                    <div class="notification-badge"></div>
+                </div>
+                <div class="icon-button">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">JP</div>
+                    <div class="user-info">
+                        <div class="user-name">John Professional</div>
+                        <div class="user-role">Pro Trader</div>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- LEFT SIDEBAR -->
+        <aside class="left-sidebar">
+            
+            <!-- WALLET CARD -->
+            <div class="card wallet-card">
+                <div class="card-header">
+                    <h3 class="card-title">Wallet Balance</h3>
+                    <div class="card-actions">
+                        <div class="icon-button"><i class="fas fa-eye"></i></div>
+                        <div class="icon-button"><i class="fas fa-history"></i></div>
+                    </div>
+                </div>
+                
+                <div class="balance-amount">$ 127,854.32</div>
+                <div class="balance-change">
+                    <i class="fas fa-arrow-up"></i>
+                    +3.24% Today
+                </div>
+                
+                <div class="wallet-actions">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Deposit
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-exchange-alt"></i>
+                        Swap
+                    </button>
+                </div>
+            </div>
+            
+            <!-- BOT STATUS -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Bot Status</h3>
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        ACTIVE
+                    </div>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">14</div>
+                        <div class="metric-label">Active Orders</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">87.3%</div>
+                        <div class="metric-label">Win Rate</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">$4.2K</div>
+                        <div class="metric-label">Daily Profit</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">1.2s</div>
+                        <div class="metric-label">Avg Response</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="margin-top: 16px;" onclick="toggleBot()">
+                    <i class="fas fa-stop-circle"></i>
+                    Stop Trading Bot
+                </button>
+            </div>
+            
+            <!-- ASSETS -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Your Assets</h3>
+                    <div class="card-actions">
+                        <div class="icon-button"><i class="fas fa-sync-alt"></i></div>
+                    </div>
+                </div>
+                
+                <div class="assets-list">
+                    <div class="asset-item">
+                        <div class="asset-icon btc-icon">BTC</div>
+                        <div class="asset-info">
+                            <div class="asset-name">Bitcoin</div>
+                            <div class="asset-balance">0.425 BTC</div>
+                        </div>
+                        <div class="asset-change">
+                            <div class="asset-price">$27,854.20</div>
+                            <div class="asset-percent positive">+2.14%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="asset-item">
+                        <div class="asset-icon eth-icon">ETH</div>
+                        <div class="asset-info">
+                            <div class="asset-name">Ethereum</div>
+                            <div class="asset-balance">3.21 ETH</div>
+                        </div>
+                        <div class="asset-change">
+                            <div class="asset-price">$3,420.18</div>
+                            <div class="asset-percent negative">-0.82%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="asset-item">
+                        <div class="asset-icon sol-icon">SOL</div>
+                        <div class="asset-info">
+                            <div class="asset-name">Solana</div>
+                            <div class="asset-balance">42.5 SOL</div>
+                        </div>
+                        <div class="asset-change">
+                            <div class="asset-price">$124.50</div>
+                            <div class="asset-percent positive">+5.32%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="asset-item">
+                        <div class="asset-icon ada-icon">ADA</div>
+                        <div class="asset-info">
+                            <div class="asset-name">Cardano</div>
+                            <div class="asset-balance">1,250 ADA</div>
+                        </div>
+                        <div class="asset-change">
+                            <div class="asset-price">$0.42</div>
+                            <div class="asset-percent positive">+1.24%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- CHART SECTION -->
+            <div class="card chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        BTC/USDT • Real-time Chart
+                        <span style="font-size: 14px; color: var(--text-secondary); margin-left: 8px;">
+                            <span class="positive">$27,854.20</span> • 24h Vol: $14.2B
+                        </span>
+                    </div>
+                    
+                    <div class="chart-controls">
+                        <button class="timeframe-btn active">1H</button>
+                        <button class="timeframe-btn">4H</button>
+                        <button class="timeframe-btn">1D</button>
+                        <button class="timeframe-btn">1W</button>
+                        <button class="timeframe-btn">1M</button>
+                        <div class="icon-button"><i class="fas fa-cog"></i></div>
+                    </div>
+                </div>
+                
+                <div class="chart-wrapper">
+                    <div class="chart-grid"></div>
+                    <div class="candlestick-chart">
+                        <!-- Candlestick chart would be rendered here by a library like TradingView or Chart.js -->
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-tertiary);">
+                            <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></i>
+                            <div>Real-time candlestick chart</div>
+                            <div style="font-size: 14px;">Powered by TradingView</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color legend-bull"></div>
+                            <span>Bullish</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-bear"></div>
+                            <span>Bearish</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ORDENS SECTION - ADICIONADA -->
+            <div class="orders-section">
+                <div class="orders-header">
+                    <div class="orders-title">Ordens & Trades Recentes</div>
+                    <div class="orders-filters">
+                        <button class="filter-btn active">Todos</button>
+                        <button class="filter-btn">Ativos</button>
+                        <button class="filter-btn">Finalizados</button>
+                        <button class="filter-btn">Hoje</button>
+                        <button class="filter-btn">Esta Semana</button>
+                    </div>
+                </div>
+                
+                <div class="orders-table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Par</th>
+                                <th>Tipo</th>
+                                <th>Preço Entrada</th>
+                                <th>Preço Atual</th>
+                                <th>Quantidade</th>
+                                <th>Volume</th>
+                                <th>P&L</th>
+                                <th>Progresso</th>
+                                <th>Status</th>
+                                <th>Tempo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Trade 1 - WIN -->
+                            <tr class="order-row-win">
+                                <td><strong>BTC/USDT</strong></td>
+                                <td><span class="color-success"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i>COMPRA</span></td>
+                                <td>$27,420.50</td>
+                                <td>$27,854.20</td>
+                                <td>0.25 BTC</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 85%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">85%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$108.43</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 75%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-profit">Lucro</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        2 min
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Fechar Trade">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 2 - WIN -->
+                            <tr class="order-row-win">
+                                <td><strong>ETH/USDT</strong></td>
+                                <td><span class="color-error"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>VENDA</span></td>
+                                <td>$3,425.80</td>
+                                <td>$3,420.10</td>
+                                <td>1.5 ETH</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 92%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">92%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$8.55</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 90%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-profit">Lucro</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        15 min
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Fechar Trade">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 3 - WIN -->
+                            <tr class="order-row-win">
+                                <td><strong>SOL/USDT</strong></td>
+                                <td><span class="color-success"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i>COMPRA</span></td>
+                                <td>$124.20</td>
+                                <td>$124.50</td>
+                                <td>10.5 SOL</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 65%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">65%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$3.15</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 60%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-profit">Lucro</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        32 min
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Fechar Trade">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 4 - WIN -->
+                            <tr class="order-row-win">
+                                <td><strong>ADA/USDT</strong></td>
+                                <td><span class="color-error"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>VENDA</span></td>
+                                <td>$0.421</td>
+                                <td>$0.420</td>
+                                <td>500 ADA</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 78%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">78%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$0.50</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 75%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-profit">Lucro</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        2 h
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Fechar Trade">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 5 - LOSS -->
+                            <tr class="order-row-loss">
+                                <td><strong>XRP/USDT</strong></td>
+                                <td><span class="color-success"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i>COMPRA</span></td>
+                                <td>$0.52</td>
+                                <td>$0.518</td>
+                                <td>1000 XRP</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 45%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">45%</span>
+                                    </div>
+                                </td>
+                                <td class="color-error">-$2.00</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-loss" style="width: 30%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-loss">Prejuízo</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        4 h
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Stop Loss">
+                                            <i class="fas fa-shield-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 6 - PENDENTE -->
+                            <tr>
+                                <td><strong>DOT/USDT</strong></td>
+                                <td><span class="color-success"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i>COMPRA</span></td>
+                                <td>$4.20</td>
+                                <td>$4.22</td>
+                                <td>250 DOT</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 25%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">25%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$5.00</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 20%;"></div>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge status-pending">Pendente</span></td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        6 h
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn" title="Cancelar">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Trade 7 - EXECUTADO -->
+                            <tr>
+                                <td><strong>BTC/USDT</strong></td>
+                                <td><span class="color-error"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>VENDA</span></td>
+                                <td>$28,100.00</td>
+                                <td>$27,854.20</td>
+                                <td>0.1 BTC</td>
+                                <td>
+                                    <div class="volume-indicator">
+                                        <div class="volume-bar">
+                                            <div class="volume-fill" style="width: 100%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; color: var(--text-tertiary);">100%</span>
+                                    </div>
+                                </td>
+                                <td class="color-success">+$24.58</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill progress-win" style="width: 100%;"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge" style="background: rgba(155, 155, 155, 0.15); color: var(--text-tertiary);">
+                                        Executado
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="time-badge">
+                                        <i class="far fa-clock" style="font-size: 10px;"></i>
+                                        8 h
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pair-actions">
+                                        <button class="action-btn" title="Histórico">
+                                            <i class="fas fa-history"></i>
+                                        </button>
+                                        <button class="action-btn" title="Repetir Trade">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- BOT CONTROLS -->
+            <div class="bot-controls">
+                
+                <!-- Strategy 1 -->
+                <div class="card strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="strategy-info">
+                            <h4>Scalping Bot</h4>
+                            <p>High-frequency trading</p>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Executes multiple small trades to capture minor price movements.
+                    </p>
+                    
+                    <div class="strategy-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">94%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">42</div>
+                            <div class="stat-label">Trades/Day</div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="margin-top: 16px;">
+                        <i class="fas fa-play"></i>
+                        Activate
+                    </button>
+                </div>
+                
+                <!-- Strategy 2 -->
+                <div class="card strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="strategy-info">
+                            <h4>Swing Trading</h4>
+                            <p>Medium-term positions</p>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Holds positions for several days to capture larger market swings.
+                    </p>
+                    
+                    <div class="strategy-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">78%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">3-5</div>
+                            <div class="stat-label">Trades/Week</div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-secondary" style="margin-top: 16px;">
+                        <i class="fas fa-pause"></i>
+                        Paused
+                    </button>
+                </div>
+                
+                <!-- Strategy 3 -->
+                <div class="card strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="strategy-info">
+                            <h4>Arbitrage Bot</h4>
+                            <p>Multi-exchange trading</p>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Exploits price differences across multiple cryptocurrency exchanges.
+                    </p>
+                    
+                    <div class="strategy-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">99%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Trades/Day</div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="margin-top: 16px;">
+                        <i class="fas fa-play"></i>
+                        Activate
+                    </button>
+                </div>
+            </div>
+        </main>
+        
+        <!-- RIGHT SIDEBAR -->
+        <aside class="right-sidebar">
+            
+            <!-- ORDER BOOK -->
+            <div class="card order-book">
+                <div class="order-book-header">
+                    <h3 class="order-book-title">Order Book</h3>
+                    <div class="order-book-pair">BTC/USDT</div>
+                </div>
+                
+                <div class="order-book-table">
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>Price (USDT)</th>
+                                <th>Amount (BTC)</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Bids (Buy Orders) -->
+                            <tr><td class="order-bid">27,860.50</td><td>0.425</td><td>11,840.71</td></tr>
+                            <tr><td class="order-bid">27,859.80</td><td>1.240</td><td>34,546.15</td></tr>
+                            <tr><td class="order-bid">27,858.30</td><td>0.850</td><td>23,679.55</td></tr>
+                            <tr><td class="order-bid">27,857.10</td><td>2.150</td><td>59,892.76</td></tr>
+                            <tr><td class="order-bid">27,855.90</td><td>0.720</td><td>20,056.25</td></tr>
+                            <tr><td class="order-bid">27,854.20</td><td>3.420</td><td>95,261.36</td></tr>
+                            
+                            <!-- Spread -->
+                            <tr style="background: rgba(30, 144, 255, 0.05);">
+                                <td colspan="3" style="text-align: center; padding: 12px; font-size: 12px;">
+                                    Spread: <span style="color: var(--primary-blue); font-weight: 600;">$2.40</span>
+                                    (0.0086%)
+                                </td>
+                            </tr>
+                            
+                            <!-- Asks (Sell Orders) -->
+                            <tr><td class="order-ask">27,856.60</td><td>1.850</td><td>51,534.71</td></tr>
+                            <tr><td class="order-ask">27,857.90</td><td>0.920</td><td>25,629.27</td></tr>
+                            <tr><td class="order-ask">27,859.20</td><td>2.410</td><td>67,140.67</td></tr>
+                            <tr><td class="order-ask">27,860.80</td><td>1.320</td><td>36,776.26</td></tr>
+                            <tr><td class="order-ask">27,862.40</td><td>0.750</td><td>20,896.80</td></tr>
+                            <tr><td class="order-ask">27,864.10</td><td>1.840</td><td>51,269.94</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- TRADE PANEL -->
+            <div class="card trade-panel">
+                <h3 class="card-title" style="margin-bottom: 16px;">Quick Trade</h3>
+                
+                <div class="trade-type">
+                    <button class="trade-type-btn active" onclick="setTradeType('buy')">
+                        <i class="fas fa-arrow-up"></i>
+                        Buy
+                    </button>
+                    <button class="trade-type-btn" onclick="setTradeType('sell')">
+                        <i class="fas fa-arrow-down"></i>
+                        Sell
+                    </button>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Amount</span>
+                        <span>Balance: 0.425 BTC</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="text" class="trade-input" value="0.1" placeholder="0.00">
+                        <div class="input-suffix">BTC</div>
+                    </div>
+                </div>
+                
+                <div class="amount-slider">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-track">
+                        <div class="slider-fill"></div>
+                        <div class="slider-thumb"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Price (USDT)</span>
+                        <span>Market: $27,854.20</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="text" class="trade-input" value="27,854.20" placeholder="0.00">
+                        <div class="input-suffix">USDT</div>
+                    </div>
+                </div>
+                
+                <div class="trade-summary">
+                    <div class="summary-row">
+                        <span>Estimated Cost</span>
+                        <span>$2,785.42</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Trading Fee (0.1%)</span>
+                        <span>$2.79</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>$2,788.21</span>
+                    </div>
+                </div>
+                
+                <button class="execute-btn" onclick="executeTrade()">
+                    <i class="fas fa-bolt"></i>
+                    Execute Trade
+                </button>
+            </div>
+            
+            <!-- RECENT TRADES -->
+            <div class="card recent-trades">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Trades</h3>
+                    <div class="card-actions">
+                        <div class="icon-button"><i class="fas fa-sync-alt"></i></div>
+                    </div>
+                </div>
+                
+                <div class="trades-list">
+                    <div class="trade-item">
+                        <div class="trade-icon trade-buy">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="trade-details">
+                            <div class="trade-pair">BTC/USDT</div>
+                            <div class="trade-time">2 minutes ago</div>
+                        </div>
+                        <div class="trade-info">
+                            <div class="trade-amount">+0.25 BTC</div>
+                            <div class="trade-price">$27,842.10</div>
+                        </div>
+                    </div>
+                    
+                    <div class="trade-item">
+                        <div class="trade-icon trade-sell">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="trade-details">
+                            <div class="trade-pair">ETH/USDT</div>
+                            <div class="trade-time">15 minutes ago</div>
+                        </div>
+                        <div class="trade-info">
+                            <div class="trade-amount">-1.5 ETH</div>
+                            <div class="trade-price">$3,415.20</div>
+                        </div>
+                    </div>
+                    
+                    <div class="trade-item">
+                        <div class="trade-icon trade-buy">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="trade-details">
+                            <div class="trade-pair">SOL/USDT</div>
+                            <div class="trade-time">32 minutes ago</div>
+                        </div>
+                        <div class="trade-info">
+                            <div class="trade-amount">+10.5 SOL</div>
+                            <div class="trade-price">$124.80</div>
+                        </div>
+                    </div>
+                    
+                    <div class="trade-item">
+                        <div class="trade-icon trade-sell">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="trade-details">
+                            <div class="trade-pair">BTC/USDT</div>
+                            <div class="trade-time">1 hour ago</div>
+                        </div>
+                        <div class="trade-info">
+                            <div class="trade-amount">-0.12 BTC</div>
+                            <div class="trade-price">$27,801.50</div>
+                        </div>
+                    </div>
+                    
+                    <div class="trade-item">
+                        <div class="trade-icon trade-buy">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="trade-details">
+                            <div class="trade-pair">ADA/USDT</div>
+                            <div class="trade-time">2 hours ago</div>
+                        </div>
+                        <div class="trade-info">
+                            <div class="trade-amount">+500 ADA</div>
+                            <div class="trade-price">$0.421</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- BOTTOM STATS BAR -->
+        <footer class="stats-bar">
+            <div class="stats-item">
+                <div class="stats-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stats-content">
+                    <h4>24h Volume</h4>
+                    <p>$14.2B</p>
+                </div>
+            </div>
+            
+            <div class="stats-item">
+                <div class="stats-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stats-content">
+                    <h4>Active Bots</h4>
+                    <p>3/5</p>
+                </div>
+            </div>
+            
+            <div class="stats-item">
+                <div class="stats-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stats-content">
+                    <h4>Today's Trades</h4>
+                    <p>42</p>
+                </div>
+            </div>
+            
+            <div class="stats-item">
+                <div class="stats-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stats-content">
+                    <h4>Today's P&L</h4>
+                    <p class="positive">+$4,218.50</p>
+                </div>
+            </div>
+            
+            <div class="stats-item">
+                <div class="stats-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stats-content">
+                    <h4>Risk Level</h4>
+                    <p style="color: var(--success);">Low</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- MODAL -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Confirm Trade</h2>
+                <div class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            
+            <div class="trade-summary" style="margin-bottom: 24px;">
+                <div class="summary-row">
+                    <span>Action</span>
+                    <span id="modalAction" style="color: var(--success); font-weight: 600;">BUY</span>
+                </div>
+                <div class="summary-row">
+                    <span>Pair</span>
+                    <span>BTC/USDT</span>
+                </div>
+                <div class="summary-row">
+                    <span>Amount</span>
+                    <span id="modalAmount">0.1 BTC</span>
+                </div>
+                <div class="summary-row">
+                    <span>Price</span>
+                    <span id="modalPrice">$27,854.20</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Cost</span>
+                    <span id="modalTotal">$2,788.21</span>
+                </div>
+            </div>
+            
+            <button class="execute-btn" onclick="confirmTrade()">
+                <i class="fas fa-check"></i>
+                Confirm & Execute
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Bot Control Functions
+        let botActive = true;
+        
+        function toggleBot() {
+            botActive = !botActive;
+            const botButton = document.querySelector('.bot-controls .btn');
+            const statusIndicator = document.querySelector('.status-indicator');
+            const statusDot = document.querySelector('.status-dot');
+            
+            if (botActive) {
+                botButton.innerHTML = '<i class="fas fa-stop-circle"></i> Stop Trading Bot';
+                botButton.classList.remove('btn-secondary');
+                botButton.classList.add('btn-primary');
+                
+                statusIndicator.innerHTML = '<div class="status-dot"></div> ACTIVE';
+                statusIndicator.style.background = 'rgba(46, 204, 113, 0.15)';
+                statusIndicator.style.color = 'var(--success)';
+                statusDot.style.animation = 'pulse 2s infinite';
+            } else {
+                botButton.innerHTML = '<i class="fas fa-play-circle"></i> Start Trading Bot';
+                botButton.classList.remove('btn-primary');
+                botButton.classList.add('btn-secondary');
+                
+                statusIndicator.innerHTML = '<div class="status-dot" style="background: var(--error);"></div> STOPPED';
+                statusIndicator.style.background = 'rgba(231, 76, 60, 0.15)';
+                statusIndicator.style.color = 'var(--error)';
+                statusDot.style.animation = 'none';
+            }
+        }
+        
+        // Trade Functions
+        let tradeType = 'buy';
+        
+        function setTradeType(type) {
+            tradeType = type;
+            const buttons = document.querySelectorAll('.trade-type-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (type === 'buy') {
+                buttons[0].classList.add('active');
+                document.getElementById('modalAction').textContent = 'BUY';
+                document.getElementById('modalAction').style.color = 'var(--success)';
+            } else {
+                buttons[1].classList.add('active');
+                document.getElementById('modalAction').textContent = 'SELL';
+                document.getElementById('modalAction').style.color = 'var(--error)';
+            }
+        }
+        
+        function executeTrade() {
+            const amount = document.querySelector('.trade-input').value;
+            const price = document.querySelectorAll('.trade-input')[1].value;
+            const total = document.querySelector('.summary-row.total span:last-child').textContent;
+            
+            document.getElementById('modalAmount').textContent = amount + ' BTC';
+            document.getElementById('modalPrice').textContent = '$' + price;
+            document.getElementById('modalTotal').textContent = total;
+            
+            document.getElementById('confirmModal').classList.add('active');
+        }
+        
+        function confirmTrade() {
+            const modal = document.getElementById('confirmModal');
+            const executeBtn = document.querySelector('.execute-btn');
+            
+            // Show loading state
+            executeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            executeBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Show success
+                executeBtn.innerHTML = '<i class="fas fa-check"></i> Trade Executed!';
+                executeBtn.style.background = 'linear-gradient(135deg, var(--success), #27ae60)';
+                
+                // Close modal after delay
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                    executeBtn.innerHTML = '<i class="fas fa-bolt"></i> Execute Trade';
+                    executeBtn.style.background = '';
+                    executeBtn.disabled = false;
+                    
+                    // Add to recent trades
+                    addRecentTrade();
+                }, 1500);
+            }, 2000);
+        }
+        
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+        
+        function addRecentTrade() {
+            const tradesList = document.querySelector('.trades-list');
+            const newTrade = document.createElement('div');
+            newTrade.className = 'trade-item';
+            newTrade.innerHTML = `
+                <div class="trade-icon ${tradeType === 'buy' ? 'trade-buy' : 'trade-sell'}">
+                    <i class="fas fa-arrow-${tradeType === 'buy' ? 'up' : 'down'}"></i>
+                </div>
+                <div class="trade-details">
+                    <div class="trade-pair">BTC/USDT</div>
+                    <div class="trade-time">Just now</div>
+                </div>
+                <div class="trade-info">
+                    <div class="trade-amount">${tradeType === 'buy' ? '+' : '-'}${document.querySelector('.trade-input').value} BTC</div>
+                    <div class="trade-price">$${document.querySelectorAll('.trade-input')[1].value}</div>
+                </div>
+            `;
+            
+            tradesList.insertBefore(newTrade, tradesList.firstChild);
+            
+            // Limit to 10 trades
+            if (tradesList.children.length > 10) {
+                tradesList.removeChild(tradesList.lastChild);
+            }
+        }
+        
+        // Timeframe buttons
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Orders Filters Functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class de todos os botões
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Adiciona active class ao botão clicado
+                this.classList.add('active');
+                
+                // Simulação de filtragem
+                const filterType = this.textContent;
+                console.log(`Filtrando por: ${filterType}`);
+                
+                // Aqui você implementaria a lógica real de filtragem
+                filterOrders(filterType);
+            });
+        });
+        
+        // Função de filtragem de ordens
+        function filterOrders(filter) {
+            const rows = document.querySelectorAll('.orders-table tbody tr');
+            
+            rows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge');
+                if (!statusBadge) return;
+                
+                const statusText = statusBadge.textContent;
+                let showRow = true;
+                
+                switch(filter) {
+                    case 'Ativos':
+                        showRow = statusText === 'Lucro' || statusText === 'Prejuízo' || statusText === 'Pendente';
+                        break;
+                    case 'Finalizados':
+                        showRow = statusText === 'Executado';
+                        break;
+                    case 'Hoje':
+                        // Simulação - normalmente verificaria a data
+                        showRow = Math.random() > 0.3;
+                        break;
+                    case 'Esta Semana':
+                        showRow = Math.random() > 0.5;
+                        break;
+                    default: // 'Todos'
+                        showRow = true;
+                }
+                
+                row.style.display = showRow ? '' : 'none';
+            });
+        }
+        
+        // Ações dos botões nas ordens
+        document.querySelectorAll('.orders-table .action-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const action = this.title;
+                const row = this.closest('tr');
+                const pair = row.querySelector('strong').textContent;
+                
+                console.log(`Ação: ${action} no par ${pair}`);
+                
+                // Aqui você implementaria as ações reais
+                switch(action) {
+                    case 'Detalhes':
+                        alert(`Detalhes do trade: ${pair}\n\nAbriria modal com informações detalhadas.`);
+                        break;
+                    case 'Fechar Trade':
+                        if (confirm(`Fechar trade de ${pair}?`)) {
+                            alert(`Trade de ${pair} fechado com sucesso!`);
+                        }
+                        break;
+                    case 'Stop Loss':
+                        alert(`Configurar stop loss para ${pair}`);
+                        break;
+                    case 'Cancelar':
+                        if (confirm(`Cancelar ordem pendente de ${pair}?`)) {
+                            alert(`Ordem de ${pair} cancelada!`);
+                        }
+                        break;
+                    case 'Histórico':
+                        alert(`Histórico do trade: ${pair}`);
+                        break;
+                    case 'Repetir Trade':
+                        alert(`Repetir configuração do trade: ${pair}`);
+                        break;
+                }
+            });
+        });
+        
+        // Simulação de atualização em tempo real das ordens
+        function simulateLiveUpdate() {
+            // Alterna cores de P&L para simular mudanças de preço
+            const pnlCells = document.querySelectorAll('.orders-table td:nth-child(7)');
+            
+            pnlCells.forEach(cell => {
+                if (Math.random() > 0.7) { // 30% de chance de mudança
+                    const currentValue = parseFloat(cell.textContent.replace(/[^0-9.-]/g, ''));
+                    const change = (Math.random() * 0.5) - 0.25; // -0.25 a +0.25
+                    const newValue = currentValue + change;
+                    
+                    cell.textContent = newValue >= 0 ? `+$${newValue.toFixed(2)}` : `-$${Math.abs(newValue).toFixed(2)}`;
+                    cell.className = newValue >= 0 ? 'color-success' : 'color-error';
+                    
+                    // Atualizar linha também
+                    const row = cell.closest('tr');
+                    if (row) {
+                        if (newValue >= 0 && !row.classList.contains('order-row-loss')) {
+                            row.classList.remove('order-row-loss');
+                            row.classList.add('order-row-win');
+                        } else if (newValue < 0 && !row.classList.contains('order-row-win')) {
+                            row.classList.remove('order-row-win');
+                            row.classList.add('order-row-loss');
+                        }
+                    }
+                }
+            });
+            
+            // Atualiza preços atuais
+            const priceCells = document.querySelectorAll('.orders-table td:nth-child(4)');
+            
+            priceCells.forEach(cell => {
+                if (Math.random() > 0.8) { // 20% de chance de mudança
+                    const currentPrice = parseFloat(cell.textContent.replace(/[^0-9.]/g, ''));
+                    const changePercent = (Math.random() * 0.2) - 0.1; // -0.1% a +0.1%
+                    const newPrice = currentPrice * (1 + changePercent / 100);
+                    
+                    cell.textContent = `$${newPrice.toFixed(2)}`;
+                }
+            });
+        }
+        
+        // Simulate real-time updates
+        function updatePrices() {
+            const assets = document.querySelectorAll('.asset-item');
+            assets.forEach(asset => {
+                const priceElement = asset.querySelector('.asset-price');
+                const percentElement = asset.querySelector('.asset-percent');
+                
+                // Generate random small change
+                const currentPrice = parseFloat(priceElement.textContent.replace(/[^0-9.-]+/g, ""));
+                const changePercent = (Math.random() * 3) - 1.5; // -1.5% to +1.5%
+                const newPrice = currentPrice * (1 + changePercent / 100);
+                
+                priceElement.textContent = '$' + newPrice.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                
+                if (changePercent >= 0) {
+                    percentElement.textContent = '+' + changePercent.toFixed(2) + '%';
+                    percentElement.className = 'asset-percent positive';
+                } else {
+                    percentElement.textContent = changePercent.toFixed(2) + '%';
+                    percentElement.className = 'asset-percent negative';
+                }
+            });
+            
+            // Update balance with small change
+            const balanceElement = document.querySelector('.balance-amount');
+            const currentBalance = parseFloat(balanceElement.textContent.replace(/[^0-9.-]+/g, ""));
+            const balanceChange = (Math.random() * 0.5) - 0.25; // -0.25% to +0.25%
+            const newBalance = currentBalance * (1 + balanceChange / 100);
+            
+            balanceElement.textContent = '$ ' + newBalance.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            
+            // Update balance change indicator
+            const changeElement = document.querySelector('.balance-change');
+            if (balanceChange >= 0) {
+                changeElement.innerHTML = '<i class="fas fa-arrow-up"></i> +' + balanceChange.toFixed(2) + '% Today';
+                changeElement.style.background = 'rgba(46, 204, 113, 0.15)';
+                changeElement.style.color = 'var(--success)';
+            } else {
+                changeElement.innerHTML = '<i class="fas fa-arrow-down"></i> ' + balanceChange.toFixed(2) + '% Today';
+                changeElement.style.background = 'rgba(231, 76, 60, 0.15)';
+                changeElement.style.color = 'var(--error)';
+            }
+        }
+        
+        // Update prices every 10 seconds
+        setInterval(updatePrices, 10000);
+        
+        // Update orders every 10 seconds
+        setInterval(simulateLiveUpdate, 10000);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px)';
+                    this.style.boxShadow = '0 8px 32px rgba(0, 0, 0, 0.4)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.3)';
+                });
+            });
+            
+            // Update order book with random data
+            setInterval(() => {
+                const bidRows = document.querySelectorAll('.order-bid');
+                const askRows = document.querySelectorAll('.order-ask');
+                
+                bidRows.forEach(row => {
+                    const current = parseFloat(row.textContent);
+                    const change = (Math.random() * 10) - 5; // -5 to +5
+                    row.textContent = (current + change).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                });
+                
+                askRows.forEach(row => {
+                    const current = parseFloat(row.textContent);
+                    const change = (Math.random() * 10) - 5; // -5 to +5
+                    row.textContent = (current + change).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

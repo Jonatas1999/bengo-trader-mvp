@@ -1,0 +1,28 @@
+﻿// Teste do WebSocket do dashboard
+console.log("Testando WebSocket...");
+
+const ws = new WebSocket("ws://localhost:8000/ws");
+
+ws.onopen = function() {
+    console.log("✅ WebSocket conectado!");
+};
+
+ws.onmessage = function(event) {
+    console.log("📨 Mensagem recebida:", event.data);
+    try {
+        const data = JSON.parse(event.data);
+        console.log("📊 Dados parseados:", data);
+        console.log("📊 Tipo:", data.type);
+        console.log("📊 Trade:", data.trade);
+    } catch(e) {
+        console.error("❌ Erro ao parsear:", e);
+    }
+};
+
+ws.onerror = function(error) {
+    console.error("❌ Erro WebSocket:", error);
+};
+
+ws.onclose = function() {
+    console.log("🔌 WebSocket fechado");
+};

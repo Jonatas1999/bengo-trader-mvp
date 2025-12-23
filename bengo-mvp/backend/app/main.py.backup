@@ -1,0 +1,133 @@
+﻿from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+from typing import List
+import json
+from datetime import datetime
+import logging
+
+# Configuração básica do logger
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Criar a aplicação FastAPI
+app = FastAPI(
+    title="BenGo Trading Platform",
+    description="Plataforma completa de trading automatizado com dashboard em tempo real",
+    version="2.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+# Configurar CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Importar e incluir rotas
+try:
+    from api import auth, users, trades
+    
+    # Incluir rotas das APIs
+    app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(users.router, prefix="/api/v1")
+    app.include_router(trades.router, prefix="/api/v1")
+    
+    logger.info("✅ Rotas carregadas com sucesso")
+    
+except Exception as e:
+    logger.error(f"❌ Erro ao carregar módulos: {e}")
+
+# Gerenciamento de conexões WebSocket globais
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+    
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+        logger.info(f"WebSocket conectado. Total: {len(self.active_connections)}")
+    
+    def disconnect(self, websocket: WebSocket):
+        if websocket in self.active_connections:
+            self.active_connections.remove(websocket)
+        logger.info(f"WebSocket desconectado. Total: {len(self.active_connections)}")
+    
+    async def send_personal_message(self, message: str, websocket: WebSocket):
+        await websocket.send_text(message)
+    
+    async def broadcast(self, message: str):
+        for connection in self.active_connections:
+            try:
+                await connection.send_text(message)
+            except:
+                self.disconnect(connection)
+
+manager = ConnectionManager()
+
+# Rota raiz
+@app.get("/")
+async def root():
+    return {
+        "message": "BenGo Trading Platform API",
+        "version": "2.0.0",
+        "status": "online",
+        "docs": "/docs",
+        "features": [
+            "Autenticação JWT",
+            "Gestão de usuários",
+            "API Keys para desenvolvedores",
+            "Trades em tempo real",
+            "WebSocket para dashboard"
+        ]
+    }
+
+# Rota de saúde
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat(),
+        "service": "BenGo Trading API"
+    }
+
+# WebSocket público para notificações globais
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await manager.connect(websocket)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Echo para teste
+            await manager.send_personal_message(f"Echo: {data}", websocket)
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
+
+# Endpoint para receber resultados de trades (compatibilidade)
+@app.post("/api/trade")
+async def receive_trade():
+    trade_data = {
+        "id": "trade_001",
+        "pair": "BTC/USDT",
+        "direction": "BUY",
+        "entry_price": 27850.20,
+        "exit_price": 27920.50,
+        "profit": 70.30,
+        "status": "WIN",
+        "timestamp": datetime.now().isoformat()
+    }
+    
+    # Broadcast para todos conectados via WebSocket
+    await manager.broadcast(json.dumps({
+        "type": "new_trade",
+        "data": trade_data
+    }))
+    
+    return {"status": "trade_received", "trade": trade_data}
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

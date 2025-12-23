@@ -1,0 +1,1206 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BenGo Pro • Trading Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS básico - vamos expandir gradualmente */
+        :root {
+            --bg-main: #0B1220;
+            --bg-secondary: #0E1626;
+            --primary-blue: #1E90FF;
+            --primary-cyan: #00BFFF;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8FA3BF;
+            --success: #2ECC71;
+            --error: #E74C3C;
+            --warning: #F39C12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(18, 28, 47, 0.9);
+            border-radius: 16px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-cyan));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-cyan));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: linear-gradient(145deg, #121C2F, #0C1323);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 10px 0;
+        }
+
+        .card-change {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        /* Tabela de Trades */
+        .trades-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .trades-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .trades-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .trades-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .trade-win {
+            color: var(--success);
+        }
+
+        .trade-loss {
+            color: var(--error);
+        }
+
+        /* Status */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+
+        .status-offline {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--error);
+        }
+
+        .status-connecting {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #121C2F, #0C1323);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .form-select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .form-help {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--primary-cyan);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-cyan);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Alertas */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--error);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        /* Notificação */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #121C2F, #0C1323);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-cyan);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span>BenGo Pro</span>
+                <span style="color: var(--primary-cyan); font-size: 14px; margin-left: 5px;">• Trading Dashboard</span>
+            </div>
+            
+            <div class="header-controls">
+                <div class="status" id="apiStatus">
+                    <i class="fas fa-circle" style="font-size: 8px;"></i>
+                    <span>Status da API: Desconectado</span>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="openSettings()">
+                    <i class="fas fa-cog"></i>
+                    Configurações
+                </button>
+                
+                <button class="btn btn-primary" onclick="connectWebSocket()" id="connectBtn">
+                    <i class="fas fa-plug"></i>
+                    Conectar
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Card Saldo -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-brain" style="color: var(--primary-cyan); margin-right: 10px;"></i>
+                        Saldo
+                    </h3>
+                    <i class="fas fa-wallet" style="color: var(--primary-cyan);"></i>
+                </div>
+                <div class="card-value" id="balance">$ 0.00</div>
+                <div class="card-change">
+                    <span id="balanceChange">+0.00%</span>
+                    <i class="fas fa-arrow-up" id="balanceIcon"></i>
+                </div>
+            </div>
+
+            <!-- Card Trades Hoje -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-line" style="color: var(--primary-cyan); margin-right: 10px;"></i>
+                        Trades Hoje
+                    </h3>
+                    <i class="fas fa-trade" style="color: var(--primary-cyan);"></i>
+                </div>
+                <div class="card-value" id="tradesToday">0</div>
+                <div class="card-change">
+                    <span id="winRate">Win: 0.0%</span>
+                </div>
+            </div>
+
+            <!-- Card Status Bot -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-robot" style="color: var(--primary-cyan); margin-right: 10px;"></i>
+                        Status do Bot
+                    </h3>
+                    <i class="fas fa-cogs" style="color: var(--primary-cyan);"></i>
+                </div>
+                <div class="card-value">
+                    <div class="status status-offline" id="botStatus">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i>
+                        <span>OFFLINE</span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; font-size: 14px; color: var(--text-secondary);" id="lastUpdate">
+                    Última atualização: --:--:--
+                </div>
+            </div>
+        </div>
+
+        <!-- Trades Recentes -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-history" style="color: var(--primary-cyan); margin-right: 10px;"></i>
+                    Trades Recentes
+                </h3>
+                <button class="btn btn-secondary" onclick="refreshTrades()">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizar
+                </button>
+            </div>
+            
+            <div class="connection-controls" style="margin-bottom: 20px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="connectWebSocket()">
+                    <i class="fas fa-plug"></i>
+                    Conectar
+                </button>
+
+                <button class="btn btn-secondary" onclick="disconnectWebSocket()">
+                    <i class="fas fa-power-off"></i>
+                    Desconectar
+                </button>
+
+                <button class="btn btn-secondary" onclick="simulateTrade()">
+                    <i class="fas fa-bolt"></i>
+                    Simular Trade
+                </button>
+            </div>
+
+            <table class="trades-table">
+                <thead>
+                    <tr>
+                        <th>Símbolo</th>
+                        <th>Direção</th>
+                        <th>Entrada</th>
+                        <th>Saída</th>
+                        <th>Resultado</th>
+                        <th>Hora</th>
+                    </tr>
+                </thead>
+                <tbody id="tradesTableBody">
+                    <!-- Trades serão inseridos aqui via JavaScript -->
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;"></i>
+                            <div>Nenhum trade ainda</div>
+                            <div style="font-size: 12px; margin-top: 10px;">Clique em "Simular Trade" ou execute trades no robô</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal de Configurações -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-cog" style="margin-right: 10px;"></i>
+                    Configurações do Sistema
+                </h2>
+                <button class="modal-close" onclick="closeSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="openTab('broker-tab')">
+                    <i class="fas fa-exchange-alt"></i>
+                    Corretora
+                </button>
+                <button class="tab" onclick="openTab('license-tab')">
+                    <i class="fas fa-key"></i>
+                    Licença
+                </button>
+                <button class="tab" onclick="openTab('api-tab')">
+                    <i class="fas fa-code"></i>
+                    API
+                </button>
+            </div>
+
+            <!-- Conteúdo das Tabs -->
+            <div id="broker-tab" class="tab-content active">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-exchange-alt" style="margin-right: 5px;"></i>
+                        Corretora
+                    </label>
+                    <select class="form-select" id="brokerSelect">
+                        <option value="deriv">Deriv (Binary)</option>
+                        <option value="binance">Binance (Spot/Futures)</option>
+                        <option value="metatrader">MetaTrader 4/5</option>
+                        <option value="xtb">XTB</option>
+                        <option value="iqoption">IQ Option</option>
+                    </select>
+                    <div class="form-help">
+                        Selecione a corretora onde suas ordens serão executadas
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-key" style="margin-right: 5px;"></i>
+                        Token / API Key
+                    </label>
+                    <input type="password" class="form-input" id="brokerToken" 
+                           placeholder="Cole seu token ou API Key aqui" value="keVw2jaa7Jm66tA">
+                    <div class="form-help">
+                        Para Deriv: Use o token da sua conta demo/real
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user" style="margin-right: 5px;"></i>
+                        Tipo de Conta
+                    </label>
+                    <select class="form-select" id="accountType">
+                        <option value="demo">Conta Demo</option>
+                        <option value="real">Conta Real</option>
+                    </select>
+                </div>
+
+                <div class="alert alert-warning" id="brokerAlert" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="brokerAlertText"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-success" onclick="testBrokerConnection()">
+                        <i class="fas fa-plug"></i>
+                        Testar Conexão
+                    </button>
+                    <button class="btn btn-primary" onclick="saveBrokerSettings()">
+                        <i class="fas fa-save"></i>
+                        Salvar Configurações
+                    </button>
+                </div>
+            </div>
+
+            <div id="license-tab" class="tab-content">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Sistema de licenciamento BenGoTrader
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-id-card" style="margin-right: 5px;"></i>
+                        Chave de Licença
+                    </label>
+                    <textarea class="form-textarea" id="licenseKey" 
+                              placeholder="Cole sua chave de licença aqui (formato: XXXXXXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX)"></textarea>
+                    <div class="form-help">
+                        Obtenha sua licença em: <strong>https://bengotrader.com/license</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-laptop" style="margin-right: 5px;"></i>
+                        ID do Computador
+                    </label>
+                    <input type="text" class="form-input" id="pcId" readonly style="background: rgba(255,255,255,0.05);">
+                    <div class="form-help">
+                        Este ID é único para seu computador e necessário para gerar sua licença
+                    </div>
+                </div>
+
+                <div id="licenseStatus" class="alert" style="display: none;">
+                    <!-- Status da licença será exibido aqui -->
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-success" onclick="validateLicense()">
+                        <i class="fas fa-check-circle"></i>
+                        Validar Licença
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyPcId()">
+                        <i class="fas fa-copy"></i>
+                        Copiar ID
+                    </button>
+                </div>
+            </div>
+
+            <div id="api-tab" class="tab-content">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-server" style="margin-right: 5px;"></i>
+                        URL da API
+                    </label>
+                    <input type="text" class="form-input" id="apiUrl" value="http://localhost:8000">
+                    <div class="form-help">
+                        Endereço da API BenGo (não altere se estiver usando localhost)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-key" style="margin-right: 5px;"></i>
+                        API Key do Dashboard
+                    </label>
+                    <input type="text" class="form-input" id="apiKey" value="8138919d-3977-424f-a3bb-d3cd757c89b2" readonly>
+                    <div class="form-help">
+                        Esta chave permite que o robô envie trades para este dashboard
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-bell" style="margin-right: 5px;"></i>
+                        Notificações
+                    </label>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="notifyTrades" checked>
+                            <span>Notificar novos trades</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="notifyErrors" checked>
+                            <span>Notificar erros</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="notifyConnections">
+                            <span>Notificar conexões/desconexões</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="saveApiSettings()">
+                        <i class="fas fa-save"></i>
+                        Salvar Configurações
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificação -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationText">Notificação</span>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let websocket = null;
+        let isConnected = false;
+        let trades = [];
+        let settings = {
+            broker: 'deriv',
+            brokerToken: 'keVw2jaa7Jm66tA',
+            accountType: 'demo',
+            apiUrl: 'http://localhost:8000',
+            apiKey: '8138919d-3977-424f-a3bb-d3cd757c89b2'
+        };
+
+        // Carregar configurações salvas
+        function loadSettings() {
+            const saved = localStorage.getItem('bengo_settings');
+            if (saved) {
+                settings = JSON.parse(saved);
+                document.getElementById('brokerSelect').value = settings.broker;
+                document.getElementById('brokerToken').value = settings.brokerToken;
+                document.getElementById('accountType').value = settings.accountType;
+                document.getElementById('apiUrl').value = settings.apiUrl;
+                document.getElementById('apiKey').value = settings.apiKey;
+            }
+            
+            // Gerar PC ID
+            generatePcId();
+        }
+
+        // Gerar ID do computador
+        function generatePcId() {
+            // Gerar ID único baseado no navegador
+            const browserId = 'WEB_' + Math.random().toString(36).substr(2, 9).toUpperCase() + 
+                            '_' + Date.now().toString(36).toUpperCase();
+            document.getElementById('pcId').value = browserId;
+        }
+
+        // Salvar configurações
+        function saveSettings() {
+            settings.broker = document.getElementById('brokerSelect').value;
+            settings.brokerToken = document.getElementById('brokerToken').value;
+            settings.accountType = document.getElementById('accountType').value;
+            settings.apiUrl = document.getElementById('apiUrl').value;
+            
+            localStorage.setItem('bengo_settings', JSON.stringify(settings));
+            showNotification('Configurações salvas com sucesso!', 'success');
+        }
+
+        // Funções de Modal
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // Funções de Tab
+        function openTab(tabName) {
+            // Remover active de todas as tabs e conteúdos
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Adicionar active na tab selecionada
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Testar conexão com corretora
+        async function testBrokerConnection() {
+            const broker = document.getElementById('brokerSelect').value;
+            const token = document.getElementById('brokerToken').value;
+            const alertDiv = document.getElementById('brokerAlert');
+            const alertText = document.getElementById('brokerAlertText');
+            
+            alertDiv.style.display = 'flex';
+            alertDiv.className = 'alert alert-warning';
+            alertText.innerHTML = `<span class="loading"></span> Testando conexão com ${broker}...`;
+            
+            try {
+                // Simular teste de conexão (na prática, faria uma requisição real)
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                if (broker === 'deriv' && token) {
+                    alertDiv.className = 'alert alert-success';
+                    alertText.innerHTML = `<i class="fas fa-check-circle"></i> Conexão com Deriv estabelecida! Token válido.`;
+                } else {
+                    alertDiv.className = 'alert alert-error';
+                    alertText.innerHTML = `<i class="fas fa-times-circle"></i> Insira um token válido para ${broker}`;
+                }
+            } catch (error) {
+                alertDiv.className = 'alert alert-error';
+                alertText.innerHTML = `<i class="fas fa-times-circle"></i> Erro ao testar conexão: ${error.message}`;
+            }
+        }
+
+        // Salvar configurações da corretora
+        function saveBrokerSettings() {
+            saveSettings();
+            closeSettings();
+            showNotification('Configurações da corretora salvas!', 'success');
+        }
+
+        // Validar licença
+        async function validateLicense() {
+            const licenseKey = document.getElementById('licenseKey').value.trim();
+            const pcId = document.getElementById('pcId').value;
+            const licenseStatus = document.getElementById('licenseStatus');
+            
+            if (!licenseKey) {
+                showNotification('Por favor, cole sua chave de licença', 'error');
+                return;
+            }
+            
+            licenseStatus.style.display = 'flex';
+            licenseStatus.className = 'alert alert-warning';
+            licenseStatus.innerHTML = `<span class="loading"></span> Validando licença...`;
+            
+            try {
+                // Na prática, enviaria para a API validar
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Simulação de validação bem-sucedida
+                const isValid = licenseKey.includes('-') && licenseKey.length >= 64;
+                
+                if (isValid) {
+                    licenseStatus.className = 'alert alert-success';
+                    licenseStatus.innerHTML = `
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>✅ Licença válida!</strong><br>
+                            <small>Expira em: 30 dias (01/01/2026)</small>
+                        </div>
+                    `;
+                    showNotification('Licença validada com sucesso!', 'success');
+                    
+                    // Salvar licença
+                    localStorage.setItem('bengo_license', JSON.stringify({
+                        key: licenseKey,
+                        validated: new Date().toISOString(),
+                        expires: '2026-01-01'
+                    }));
+                } else {
+                    licenseStatus.className = 'alert alert-error';
+                    licenseStatus.innerHTML = `
+                        <i class="fas fa-times-circle"></i>
+                        <div>
+                            <strong>❌ Licença inválida!</strong><br>
+                            <small>Formato correto: XXXXXXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                licenseStatus.className = 'alert alert-error';
+                licenseStatus.innerHTML = `<i class="fas fa-times-circle"></i> Erro na validação: ${error.message}`;
+            }
+        }
+
+        // Copiar PC ID
+        function copyPcId() {
+            const pcId = document.getElementById('pcId');
+            pcId.select();
+            document.execCommand('copy');
+            showNotification('ID do computador copiado!', 'success');
+        }
+
+        // Salvar configurações da API
+        function saveApiSettings() {
+            saveSettings();
+            showNotification('Configurações da API salvas!', 'success');
+        }
+
+        // Mostrar notificação
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            
+            notification.className = `notification show`;
+            if (type === 'success') {
+                notification.style.borderLeft = '4px solid var(--success)';
+            } else if (type === 'error') {
+                notification.style.borderLeft = '4px solid var(--error)';
+            } else if (type === 'warning') {
+                notification.style.borderLeft = '4px solid var(--warning)';
+            }
+            
+            text.textContent = message;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            updateLastUpdate();
+            
+            // Atualizar hora a cada segundo
+            setInterval(updateLastUpdate, 1000);
+        });
+
+        function updateLastUpdate() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('pt-BR');
+            document.getElementById('lastUpdate').textContent = `Última atualização: ${timeStr}`;
+        }
+
+        // Código WebSocket existente será mantido aqui...
+        // [Seu código JavaScript atual para WebSocket, trades, etc.]
+
+        // Conectar WebSocket
+        function connectWebSocket() {
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                showNotification('Já conectado ao servidor', 'warning');
+                return;
+            }
+
+            const apiUrl = settings.apiUrl.replace('http', 'ws');
+            websocket = new WebSocket(`${apiUrl}/ws`);
+
+            websocket.onopen = function() {
+                showNotification('Conectado ao servidor WebSocket', 'success');
+                isConnected = true;
+                document.getElementById('apiStatus').className = 'status status-online';
+                document.getElementById('apiStatus').innerHTML = '<i class="fas fa-circle" style="font-size: 8px;"></i> <span>Status da API: Conectado</span>';
+                document.getElementById('botStatus').className = 'status status-online';
+                document.getElementById('botStatus').innerHTML = '<i class="fas fa-circle" style="font-size: 8px;"></i> <span>ONLINE</span>';
+            };
+
+            websocket.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'new_trade') {
+                        addTrade(data.data);
+                        showNotification(`Novo trade: ${data.data.symbol} ${data.data.direction}`, 'success');
+                    } else if (data.type === 'connection') {
+                        console.log('Mensagem de conexão:', data.message);
+                    } else if (data.type === 'echo') {
+                        console.log('Echo:', data.message);
+                    }
+                } catch (e) {
+                    console.error('Erro ao processar mensagem:', e);
+                }
+            };
+
+            websocket.onerror = function(error) {
+                console.error('Erro WebSocket:', error);
+                showNotification('Erro na conexão WebSocket', 'error');
+                document.getElementById('apiStatus').className = 'status status-offline';
+                document.getElementById('apiStatus').innerHTML = '<i class="fas fa-circle" style="font-size: 8px;"></i> <span>Status da API: Erro</span>';
+            };
+
+            websocket.onclose = function() {
+                showNotification('Desconectado do servidor', 'warning');
+                isConnected = false;
+                document.getElementById('apiStatus').className = 'status status-offline';
+                document.getElementById('apiStatus').innerHTML = '<i class="fas fa-circle" style="font-size: 8px;"></i> <span>Status da API: Desconectado</span>';
+                document.getElementById('botStatus').className = 'status status-offline';
+                document.getElementById('botStatus').innerHTML = '<i class="fas fa-circle" style="font-size: 8px;"></i> <span>OFFLINE</span>';
+            };
+        }
+
+        function disconnectWebSocket() {
+            if (websocket) {
+                websocket.close();
+            }
+        }
+
+        function simulateTrade() {
+            if (!isConnected) {
+                showNotification('Conecte-se primeiro ao servidor', 'error');
+                return;
+            }
+
+            // Simular trade
+            const symbols = ['BTC/USDT', 'EUR/USD', 'V50_1S', 'J10_1T'];
+            const directions = ['BUY', 'SELL'];
+            const results = ['WIN', 'LOSS'];
+            
+            const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            const direction = directions[Math.floor(Math.random() * directions.length)];
+            const result = results[Math.floor(Math.random() * results.length)];
+            
+            const trade = {
+                id: Date.now(),
+                symbol: symbol,
+                direction: direction,
+                entry_price: (Math.random() * 10000 + 1000).toFixed(2),
+                exit_price: (Math.random() * 10000 + 1000).toFixed(2),
+                profit: (Math.random() * 200 - 100).toFixed(2),
+                status: 'CLOSED',
+                result: result,
+                timestamp: new Date().toISOString()
+            };
+
+            addTrade(trade);
+            
+            // Enviar para WebSocket (simulação)
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify({
+                    type: 'new_trade',
+                    data: trade
+                }));
+            }
+        }
+
+        function addTrade(trade) {
+            trades.unshift(trade);
+            if (trades.length > 20) trades = trades.slice(0, 20);
+            
+            updateTradesTable();
+            updateStats();
+        }
+
+        function updateTradesTable() {
+            const tbody = document.getElementById('tradesTableBody');
+            tbody.innerHTML = '';
+            
+            if (trades.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;"></i>
+                            <div>Nenhum trade ainda</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            trades.forEach(trade => {
+                const row = document.createElement('tr');
+                const resultClass = trade.result === 'WIN' ? 'trade-win' : 'trade-loss';
+                const time = new Date(trade.timestamp).toLocaleTimeString('pt-BR');
+                
+                row.innerHTML = `
+                    <td><strong>${trade.symbol}</strong></td>
+                    <td><span class="${trade.direction === 'BUY' ? 'trade-win' : 'trade-loss'}">${trade.direction}</span></td>
+                    <td>$${parseFloat(trade.entry_price).toFixed(2)}</td>
+                    <td>${trade.exit_price ? `$${parseFloat(trade.exit_price).toFixed(2)}` : '--'}</td>
+                    <td class="${resultClass}"><strong>${trade.profit ? `$${parseFloat(trade.profit).toFixed(2)}` : trade.result}</strong></td>
+                    <td>${time}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats() {
+            // Atualizar contagem de trades
+            document.getElementById('tradesToday').textContent = trades.length;
+            
+            // Calcular win rate
+            const winningTrades = trades.filter(t => t.result === 'WIN').length;
+            const winRate = trades.length > 0 ? ((winningTrades / trades.length) * 100).toFixed(1) : 0;
+            document.getElementById('winRate').textContent = `Win: ${winRate}%`;
+            
+            // Atualizar saldo (simulação)
+            const totalProfit = trades.reduce((sum, trade) => sum + (parseFloat(trade.profit) || 0), 0);
+            document.getElementById('balance').textContent = `$ ${(10000 + totalProfit).toFixed(2)}`;
+            
+            const changePercent = (totalProfit / 10000 * 100).toFixed(2);
+            document.getElementById('balanceChange').textContent = `${totalProfit >= 0 ? '+' : ''}${changePercent}%`;
+            document.getElementById('balanceChange').className = totalProfit >= 0 ? 'positive' : 'negative';
+            document.getElementById('balanceIcon').className = totalProfit >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down';
+        }
+
+        function refreshTrades() {
+            if (isConnected) {
+                showNotification('Trades atualizados', 'success');
+                updateTradesTable();
+            } else {
+                showNotification('Conecte-se primeiro ao servidor', 'error');
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('settingsModal');
+            if (event.target === modal) {
+                closeSettings();
+            }
+        });
+
+        // Fechar com ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeSettings();
+            }
+        });
+    </script>
+</body>
+</html>
