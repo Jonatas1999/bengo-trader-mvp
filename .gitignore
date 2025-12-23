@@ -1,0 +1,38 @@
+﻿# 📁 .gitignore para BengoTrader
+
+# Backups e temporários
+backups_automaticos/
+versoes/
+*.backup
+*_backup*
+backup_*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Ambiente virtual
+venv/
+ENV/
+
+# Logs
+logs/
+*.log
+
+# Banco de dados
+*.db
+*.sqlite
+
+# Configurações sensíveis
+*.env
+.secret
+
+# Arquivos do Windows
+Thumbs.db
+Desktop.ini
+
+# Arquivos do VS Code
+.vscode/
