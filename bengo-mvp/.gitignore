@@ -1,0 +1,70 @@
+﻿# Arquivos do sistema do Windows
+Ambiente de Impressão/
+Ambiente de Rede/
+Configurações Locais/
+Cookies/
+Dados de Aplicativos/
+Menu Iniciar/
+Meus Documentos/
+Modelos/
+Recent/
+SendTo/
+Documents/Meus Vídeos/
+Documents/Minhas Imagens/
+Documents/Minhas Músicas/
+
+# Arquivos de sistema
+NTUSER.*
+ntuser.*
+*.TM.blf
+*.regtrans-ms
+*.LOG*
+*.ini
+Thumbs.db
+Desktop.ini
+
+# Diretórios do usuário
+.cursor/
+.wdm/
+Antigo/
+AppData/
+Checkpoint/
+Desktop/
+Downloads/
+Favorites/
+IntelGraphicsProfiles/
+Links/
+OneDrive/
+RoboIdentificador/
+Searches/
+BengoTrader_Simple/
+
+# Arquivos de configuração pessoal
+.gitconfig
+.lesshst
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+ENV/
+
+# Banco de dados SQLite
+*.db
+*.sqlite3
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema
+.DS_Store
